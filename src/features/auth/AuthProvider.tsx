@@ -37,14 +37,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       if (!error && data) setProfile(data as Profile);
     } catch {
-      // ignore — profile is optional for first render
+      // ignore
     }
   }
 
   useEffect(() => {
     let mounted = true;
 
-    // Timeout safety: never block UI more than 2s
+    // Hard timeout: never block UI more than 2s
     const timeout = setTimeout(() => {
       if (mounted) setLoading(false);
     }, 2000);
