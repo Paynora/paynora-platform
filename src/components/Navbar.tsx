@@ -28,6 +28,7 @@ export default function Navbar() {
           <Logo className="h-8 w-auto" />
         </Link>
 
+        {/* Desktop nav */}
         <div className="hidden items-center gap-6 md:flex">
           <NavLink to="/" className={linkClass} end>{t.nav.home}</NavLink>
           <NavLink to="/features" className={linkClass}>{t.nav.features}</NavLink>
@@ -38,11 +39,17 @@ export default function Navbar() {
           <NavLink to="/api-docs" className={linkClass}>{t.nav.docs}</NavLink>
         </div>
 
+        {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSelector />
           {session ? (
             <>
-              <span className="text-sm text-white/70">{session.user.email}</span>
+              <Link
+                to="/dashboard"
+                className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-90"
+              >
+                Dashboard
+              </Link>
               <button
                 onClick={onLogout}
                 className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/10"
@@ -65,6 +72,7 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Mobile toggle */}
         <button
           className="md:hidden text-white"
           onClick={() => setOpen(!open)}
@@ -76,23 +84,50 @@ export default function Navbar() {
         </button>
       </nav>
 
+      {/* Mobile menu */}
       {open && (
         <div className="border-t border-white/10 px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
-            <NavLink to="/" className={linkClass} onClick={() => setOpen(false)} end>{t.nav.home}</NavLink>
-            <NavLink to="/features" className={linkClass} onClick={() => setOpen(false)}>{t.nav.features}</NavLink>
-            <NavLink to="/pricing" className={linkClass} onClick={() => setOpen(false)}>{t.nav.pricing}</NavLink>
-            <NavLink to="/about" className={linkClass} onClick={() => setOpen(false)}>{t.nav.about}</NavLink>
-            <NavLink to="/contact" className={linkClass} onClick={() => setOpen(false)}>{t.nav.contact}</NavLink>
-            <NavLink to="/developers" className={linkClass} onClick={() => setOpen(false)}>{t.nav.developers}</NavLink>
-            <NavLink to="/api-docs" className={linkClass} onClick={() => setOpen(false)}>{t.nav.docs}</NavLink>
-            <div className="pt-2"><LanguageSelector /></div>
+            <NavLink to="/" className={linkClass} onClick={() => setOpen(false)} end>
+              {t.nav.home}
+            </NavLink>
+            <NavLink to="/features" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.features}
+            </NavLink>
+            <NavLink to="/pricing" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.pricing}
+            </NavLink>
+            <NavLink to="/about" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.about}
+            </NavLink>
+            <NavLink to="/contact" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.contact}
+            </NavLink>
+            <NavLink to="/developers" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.developers}
+            </NavLink>
+            <NavLink to="/api-docs" className={linkClass} onClick={() => setOpen(false)}>
+              {t.nav.docs}
+            </NavLink>
+
+            <div className="pt-2">
+              <LanguageSelector />
+            </div>
 
             {session ? (
               <>
-                <span className="text-sm text-white/70">{session.user.email}</span>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-center text-sm font-semibold text-white"
+                >
+                  Dashboard
+                </Link>
                 <button
-                  onClick={() => { setOpen(false); onLogout(); }}
+                  onClick={() => {
+                    setOpen(false);
+                    onLogout();
+                  }}
                   className="rounded-lg border border-white/20 px-4 py-2 text-center text-sm text-white"
                 >
                   Logout
@@ -100,7 +135,11 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link to="/login" className="text-sm text-white/80" onClick={() => setOpen(false)}>
+                <Link
+                  to="/login"
+                  className="text-sm text-white/80"
+                  onClick={() => setOpen(false)}
+                >
                   {t.nav.login}
                 </Link>
                 <Link
