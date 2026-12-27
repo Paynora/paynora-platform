@@ -13,16 +13,27 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 const STORAGE_KEY = 'paynora_locale';
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
+function getInitialLocale(): Locale {
+  try {
     const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
     if (saved && saved in locales) return saved;
-    return 'en';
-  });
+  } catch {
+    // ignore storage errors
+  }
+  return 'en';
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(getInitialLocale);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, locale);
-    document.documentElement.lang = locale === 'hy' ? 'hy' : locale === 'hiLatn' ? 'hi-Latn' : 'en';
+    try {
+      localStorage.setItem(STORAGE_KEY, locale);
+    } catch {
+      // ignore
+    }
+    document.documentElement.lang =
+      locale === 'hy' ? 'hy' : locale === 'hiLatn' ? 'hi-Latn' : 'en';
   }, [locale]);
 
   const value: I18nContextValue = {
