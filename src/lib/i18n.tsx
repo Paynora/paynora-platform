@@ -10,7 +10,6 @@ interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
-
 const STORAGE_KEY = 'paynora_locale';
 
 function getInitialLocale(): Locale {
@@ -18,7 +17,7 @@ function getInitialLocale(): Locale {
     const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
     if (saved && saved in locales) return saved;
   } catch {
-    // ignore storage errors
+    // ignore
   }
   return 'en';
 }
