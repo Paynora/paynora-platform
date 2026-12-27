@@ -15,30 +15,33 @@ import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
 import NotFound from './pages/NotFound';
 import { I18nProvider } from './lib/i18n';
+import { AuthProvider } from './features/auth/AuthProvider';
 import AuthCallback from './features/auth/AuthCallback';
 
 export default function App() {
   return (
     <I18nProvider>
       <ErrorBoundary>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/features" element={<Features />} />
-              <Route path="/pricing" element={<Pricing />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/developers" element={<Developers />} />
-              <Route path="/api-docs" element={<ApiDocs />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/auth/callback" element={<AuthCallback />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </Suspense>
+        <AuthProvider>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/features" element={<Features />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/developers" element={<Developers />} />
+                <Route path="/api-docs" element={<ApiDocs />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </AuthProvider>
       </ErrorBoundary>
     </I18nProvider>
   );
