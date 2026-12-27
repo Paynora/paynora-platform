@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import Loading from './components/Loading';
@@ -35,7 +35,6 @@ export default function App() {
         <AuthProvider>
           <Suspense fallback={<Loading />}>
             <Routes>
-              {/* Public */}
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/features" element={<Features />} />
@@ -51,7 +50,6 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
 
-              {/* Dashboard — protected */}
               <Route
                 path="/dashboard"
                 element={
