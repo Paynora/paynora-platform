@@ -11,24 +11,32 @@ export default function AuthCallback() {
   useEffect(() => {
     async function run() {
       const type = params.get('type');
+
+      // Give Supabase client a moment to process the URL (PKCE / hash / code)
       const { data, error } = await supabase.auth.getSession();
+
       if (error) {
         setError(error.message);
         return;
       }
+
       if (data.session) {
         navigate(type === 'recovery' ? '/reset-password' : '/', { replace: true });
-      } else {
-        setTimeout(async () => {
-          const { data: s } = await supabase.auth.getSession();
-          if (s.session) {
-            navigate(type === 'recovery' ? '/reset-password' : '/', { replace: true });
-          } else {
-            setError('Authentication failed.');
-          }
-        }, 500);
+        return;
       }
+
+      // Retry once after short delay (OAuth/email confirmation may still be settling)
+      setTimeout(async () => {
+        const { data: s } = await supabase.auth.getSession();
+        if (s.session) {
+          navigate(type === 'recovery' ? '/reset-password' : '/', { replace: true });
+        } else {
+          // Even without session, redirect to login (email may just be confirmed)
+          navigate('/login', { replace: true });
+        }
+      }, 800);
     }
+
     run();
   }, [navigate, params]);
 
@@ -43,5 +51,6 @@ export default function AuthCallback() {
       </div>
     );
   }
+
   return <Loading />;
 }
