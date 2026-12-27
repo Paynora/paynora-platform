@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Paynora</title>
+    <script>
+      // SPA fallback for GitHub Pages
+      (function () {
+        var l = window.location;
+        var path = l.pathname.replace(/^\/+/, '');
+        var search = l.search || '';
+        var hash = l.hash || '';
+        // Preserve query string (important for OAuth/recovery: ?code=..., ?type=recovery)
+        var redirect =
+          l.origin +
+          '/' +
+          (path ? '?p=/' + encodeURIComponent(path) : '?p=/') +
+          (search ? '&' + search.slice(1) : '') +
+          hash;
+        window.location.replace(redirect);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
