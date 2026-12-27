@@ -1,17 +1,25 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import Logo from './Logo';
 import LanguageSelector from './LanguageSelector';
 import { useI18n } from '../lib/i18n';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Navbar() {
   const { t } = useI18n();
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${
       isActive ? 'text-cyan-400' : 'text-white/70 hover:text-white'
     }`;
+
+  async function onLogout() {
+    await signOut();
+    navigate('/', { replace: true });
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy/80 backdrop-blur-xl">
@@ -32,15 +40,29 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSelector />
-          <Link to="/login" className="text-sm text-white/80 hover:text-white">
-            {t.nav.login}
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-90"
-          >
-            {t.nav.register}
-          </Link>
+          {session ? (
+            <>
+              <span className="text-sm text-white/70">{session.user.email}</span>
+              <button
+                onClick={onLogout}
+                className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/10"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm text-white/80 hover:text-white">
+                {t.nav.login}
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-90"
+              >
+                {t.nav.register}
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -65,14 +87,31 @@ export default function Navbar() {
             <NavLink to="/developers" className={linkClass} onClick={() => setOpen(false)}>{t.nav.developers}</NavLink>
             <NavLink to="/api-docs" className={linkClass} onClick={() => setOpen(false)}>{t.nav.docs}</NavLink>
             <div className="pt-2"><LanguageSelector /></div>
-            <Link to="/login" className="text-sm text-white/80" onClick={() => setOpen(false)}>{t.nav.login}</Link>
-            <Link
-              to="/register"
-              className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-center text-sm font-semibold text-white"
-              onClick={() => setOpen(false)}
-            >
-              {t.nav.register}
-            </Link>
+
+            {session ? (
+              <>
+                <span className="text-sm text-white/70">{session.user.email}</span>
+                <button
+                  onClick={() => { setOpen(false); onLogout(); }}
+                  className="rounded-lg border border-white/20 px-4 py-2 text-center text-sm text-white"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="text-sm text-white/80" onClick={() => setOpen(false)}>
+                  {t.nav.login}
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-center text-sm font-semibold text-white"
+                  onClick={() => setOpen(false)}
+                >
+                  {t.nav.register}
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
