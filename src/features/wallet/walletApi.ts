@@ -42,11 +42,17 @@ export async function fetchTransactions(userId: string, limit = 50) {
 }
 
 export async function claimDemoCredits(amount = 1000) {
-  const { data, error } = await supabase.rpc('rpc_demo_claim', { p_amount: amount });
+  const { data, error } = await supabase.rpc('rpc_demo_claim', {
+    p_amount: amount,
+  });
   return { data, error };
 }
 
-export async function transferCredits(toUser: string, amount: number, description: string) {
+export async function transferCredits(
+  toUser: string,
+  amount: number,
+  description: string
+) {
   const { data, error } = await supabase.rpc('rpc_transfer', {
     p_to_user: toUser,
     p_amount: amount,
