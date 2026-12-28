@@ -1,27 +1,10 @@
-import { useState } from 'react';
 import { useAuth } from '../../features/auth/useAuth';
 import { useWallet } from '../../features/wallet/useWallet';
-import { claimDemoCredits } from '../../features/wallet/walletApi';
 import Card from '../../components/Card';
 
 export default function Overview() {
   const { profile } = useAuth();
-  const { wallet, transactions, loading, refresh } = useWallet();
-  const [claiming, setClaiming] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-
-  async function onClaim() {
-    setMsg(null);
-    setClaiming(true);
-    const { error } = await claimDemoCredits(1000);
-    setClaiming(false);
-    if (error) {
-      setMsg(error.message);
-      return;
-    }
-    setMsg('Credited 1000 PN Credits (demo)');
-    await refresh();
-  }
+  const { wallet, transactions, loading } = useWallet();
 
   return (
     <div className="space-y-6">
@@ -43,18 +26,10 @@ export default function Overview() {
           </p>
         </Card>
         <Card>
-          <p className="text-sm text-white/60">Demo Credit</p>
+          <p className="text-sm text-white/60">Account</p>
           <p className="mt-2 text-sm text-white/70">
-            Claim 1000 PN Credits for testing.
+            Contact an admin to receive PN Credits.
           </p>
-          <button
-            onClick={onClaim}
-            disabled={claiming}
-            className="mt-3 rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {claiming ? 'Claiming…' : 'Claim 1000 PN Credits'}
-          </button>
-          {msg && <p className="mt-2 text-xs text-cyan-400">{msg}</p>}
         </Card>
       </div>
 
