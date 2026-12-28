@@ -9,6 +9,7 @@ const sections = [
   { to: '/dashboard/wallet', label: 'Wallet' },
   { to: '/dashboard/transactions', label: 'Transactions' },
   { to: '/dashboard/payment-requests', label: 'Payment Requests' },
+  { to: '/dashboard/merchants', label: 'Merchants' },
   { to: '/dashboard/profile', label: 'Profile' },
   { to: '/dashboard/security', label: 'Security' },
   { to: '/dashboard/notifications', label: 'Notifications' },
@@ -34,6 +35,7 @@ export default function DashboardLayout() {
 
   return (
     <div className="flex min-h-screen bg-navy">
+      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 transform border-r border-white/10 bg-navy-800 transition-transform md:static md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
@@ -59,6 +61,7 @@ export default function DashboardLayout() {
         </nav>
       </aside>
 
+      {/* Mobile overlay */}
       {open && (
         <div
           className="fixed inset-0 z-30 bg-black/50 md:hidden"
@@ -66,6 +69,7 @@ export default function DashboardLayout() {
         />
       )}
 
+      {/* Main */}
       <div className="flex flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-navy/80 px-4 backdrop-blur-xl md:px-6">
           <button
