@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Card from '../../components/Card';
 import {
@@ -17,15 +17,17 @@ export default function MerchantPaymentRequests() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     if (!merchantId) return;
     setLoading(true);
     const { data } = await listPaymentRequests(merchantId);
     setItems(data);
     setLoading(false);
-  }
+  }, [merchantId]);
 
-  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [merchantId]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -34,10 +36,15 @@ export default function MerchantPaymentRequests() {
     const amt = Number(amount);
     if (!Number.isFinite(amt) || amt <= 0) return setMsg('Enter valid amount.');
     setBusy(true);
-    const { error } = await createPaymentRequest(merchantId, Math.floor(amt), description || undefined);
+    const { error } = await createPaymentRequest(
+      merchantId,
+      Math.floor(amt),
+      description || undefined
+    );
     setBusy(false);
     if (error) return setMsg(error.message);
-    setAmount(''); setDescription('');
+    setAmount('');
+    setDescription('');
     await refresh();
   }
 
