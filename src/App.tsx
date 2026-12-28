@@ -35,6 +35,7 @@ export default function App() {
         <AuthProvider>
           <Suspense fallback={<Loading />}>
             <Routes>
+              {/* Public */}
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/features" element={<Features />} />
@@ -50,6 +51,7 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
 
+              {/* Dashboard — protected */}
               <Route
                 path="/dashboard"
                 element={
