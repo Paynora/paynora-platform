@@ -1,9 +1,20 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useI18n } from '../lib/i18n';
 import Card from '../components/Card';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Home() {
   const { t } = useI18n();
+  const { session, loading } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect logged-in users to dashboard
+  useEffect(() => {
+    if (!loading && session) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [loading, session, navigate]);
 
   return (
     <div>
