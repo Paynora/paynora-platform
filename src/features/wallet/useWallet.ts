@@ -8,13 +8,15 @@ import {
 } from './walletApi';
 
 export function useWallet() {
-  const { user } = useAuth();
+  const { session } = useAuth();
+  const userId = session?.user?.id ?? null;
+
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setWallet(null);
       setTransactions([]);
       setLoading(false);
@@ -22,13 +24,13 @@ export function useWallet() {
     }
     setLoading(true);
     const [w, t] = await Promise.all([
-      fetchWallet(user.id),
-      fetchTransactions(user.id),
+      fetchWallet(userId),
+      fetchTransactions(userId),
     ]);
     setWallet(w.data);
     setTransactions(t.data);
     setLoading(false);
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     refresh();
