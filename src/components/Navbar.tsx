@@ -28,7 +28,6 @@ export default function Navbar() {
           <Logo className="h-8 w-auto" />
         </Link>
 
-        {/* Desktop nav */}
         <div className="hidden items-center gap-6 md:flex">
           <NavLink to="/" className={linkClass} end>{t.nav.home}</NavLink>
           <NavLink to="/features" className={linkClass}>{t.nav.features}</NavLink>
@@ -39,7 +38,6 @@ export default function Navbar() {
           <NavLink to="/api-docs" className={linkClass}>{t.nav.docs}</NavLink>
         </div>
 
-        {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSelector />
           {session ? (
@@ -72,7 +70,6 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile toggle */}
         <button
           className="md:hidden text-white"
           onClick={() => setOpen(!open)}
@@ -84,7 +81,6 @@ export default function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile menu */}
       {open && (
         <div className="border-t border-white/10 px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
