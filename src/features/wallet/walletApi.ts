@@ -22,6 +22,25 @@ export interface WalletTransaction {
   created_at: string;
 }
 
+export async function ensureWallet(userId: string) {
+  const { data, error } = await supabase
+    .from('wallets')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (data) return { data: data as Wallet, error: null };
+  if (error) return { data: null, error };
+
+  const { data: created, error: createErr } = await supabase
+    .from('wallets')
+    .insert({ user_id: userId, balance: 0 })
+    .select('*')
+    .maybeSingle();
+
+  return { data: (created as Wallet) ?? null, error: createErr };
+}
+
 export async function fetchWallet(userId: string) {
   const { data, error } = await supabase
     .from('wallets')
