@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../features/auth/useAuth';
 import { useWallet } from '../../features/wallet/useWallet';
 import { claimDemoCredits } from '../../features/wallet/walletApi';
