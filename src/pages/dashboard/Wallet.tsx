@@ -18,10 +18,14 @@ export default function Wallet() {
     setMsg(null);
     setBusy(true);
     const { error } = await claimDemoCredits(1000);
-    setBusy(false);
-    if (error) return setMsg(error.message);
-    setMsg('Credited 1000 PN Credits');
+    if (error) {
+      setBusy(false);
+      return setMsg(error.message);
+    }
+    await new Promise((r) => setTimeout(r, 300));
     await refresh();
+    setBusy(false);
+    setMsg('Credited 1000 PN Credits');
   }
 
   async function onTransfer() {
@@ -31,12 +35,16 @@ export default function Wallet() {
     if (!Number.isFinite(amt) || amt <= 0) return setMsg('Enter valid amount.');
     setBusy(true);
     const { error } = await transferCredits(toUser.trim(), Math.floor(amt), desc);
+    if (error) {
+      setBusy(false);
+      return setMsg(error.message);
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    await refresh();
     setBusy(false);
-    if (error) return setMsg(error.message);
     setMsg('Transfer completed');
     setAmount('');
     setToUser('');
-    await refresh();
   }
 
   return (
