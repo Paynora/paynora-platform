@@ -22,7 +22,8 @@ export default function Wallet() {
       setBusy(false);
       return setMsg(error.message);
     }
-    await new Promise((r) => setTimeout(r, 300));
+    // wait briefly for DB commit, then refresh
+    await new Promise((r) => setTimeout(r, 400));
     await refresh();
     setBusy(false);
     setMsg('Credited 1000 PN Credits');
@@ -34,12 +35,16 @@ export default function Wallet() {
     if (!toUser.trim()) return setMsg('Enter recipient user ID.');
     if (!Number.isFinite(amt) || amt <= 0) return setMsg('Enter valid amount.');
     setBusy(true);
-    const { error } = await transferCredits(toUser.trim(), Math.floor(amt), desc);
+    const { error } = await transferCredits(
+      toUser.trim(),
+      Math.floor(amt),
+      desc
+    );
     if (error) {
       setBusy(false);
       return setMsg(error.message);
     }
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 400));
     await refresh();
     setBusy(false);
     setMsg('Transfer completed');
@@ -54,7 +59,8 @@ export default function Wallet() {
       <Card>
         <p className="text-sm text-white/60">Balance</p>
         <p className="mt-2 text-4xl font-bold gradient-text">
-          {loading ? '—' : wallet?.balance ?? 0} <span className="text-lg">PN</span>
+          {loading ? '—' : wallet?.balance ?? 0}{' '}
+          <span className="text-lg">PN</span>
         </p>
       </Card>
 
