@@ -1,16 +1,13 @@
 import Card from '../../components/Card';
-import LanguageSelector from '../../components/LanguageSelector';
 
-export default function Settings() {
+export default function PaymentRequests() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Settings</h1>
-      <Card className="max-w-xl">
-        <h2 className="mb-2 text-lg font-semibold text-white">Language</h2>
-        <p className="mb-3 text-sm text-white/60">
-          Choose your preferred language.
+      <h1 className="text-2xl font-bold text-white">Payment Requests</h1>
+      <Card>
+        <p className="text-sm text-white/60">
+          Payment requests will be available in Phase 4–5. This is a placeholder so the route exists.
         </p>
-        <LanguageSelector />
       </Card>
     </div>
   );
