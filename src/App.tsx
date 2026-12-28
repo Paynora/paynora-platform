@@ -6,6 +6,7 @@ import MerchantLayout from './layouts/MerchantLayout';
 import Loading from './components/Loading';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './features/auth/ProtectedRoute';
+import AdminRoute from './features/admin/AdminRoute';
 import Home from './pages/Home';
 import Features from './pages/Features';
 import Pricing from './pages/Pricing';
@@ -30,6 +31,7 @@ import MerchantOverview from './pages/merchant/MerchantOverview';
 import MerchantPaymentRequests from './pages/merchant/MerchantPaymentRequests';
 import MerchantApiKeys from './pages/merchant/MerchantApiKeys';
 import MerchantSettings from './pages/merchant/MerchantSettings';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './features/auth/AuthProvider';
 import AuthCallback from './features/auth/AuthCallback';
@@ -88,6 +90,17 @@ export default function App() {
                 <Route path="api-keys" element={<MerchantApiKeys />} />
                 <Route path="settings" element={<MerchantSettings />} />
               </Route>
+
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminRoute>
+                      <AdminDashboard />
+                    </AdminRoute>
+                  </ProtectedRoute>
+                }
+              />
             </Routes>
           </Suspense>
         </AuthProvider>
