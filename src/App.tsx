@@ -35,7 +35,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './features/auth/AuthProvider';
 import AuthCallback from './features/auth/AuthCallback';
-import DeveloperDocs from './pages/developer/DeveloperDocs';
+import DeveloperDocs from './features/developers/DeveloperDocs';
 import DeveloperLogs from './pages/merchant/DeveloperLogs';
 
 export default function App() {
