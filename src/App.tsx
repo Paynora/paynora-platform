@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
+import MerchantLayout from './layouts/MerchantLayout';
 import Loading from './components/Loading';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './features/auth/ProtectedRoute';
@@ -24,6 +25,11 @@ import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
 import Notifications from './pages/dashboard/Notifications';
 import Settings from './pages/dashboard/Settings';
+import Merchants from './pages/dashboard/Merchants';
+import MerchantOverview from './pages/merchant/MerchantOverview';
+import MerchantPaymentRequests from './pages/merchant/MerchantPaymentRequests';
+import MerchantApiKeys from './pages/merchant/MerchantApiKeys';
+import MerchantSettings from './pages/merchant/MerchantSettings';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './features/auth/AuthProvider';
 import AuthCallback from './features/auth/AuthCallback';
@@ -66,6 +72,21 @@ export default function App() {
                 <Route path="security" element={<Security />} />
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="settings" element={<Settings />} />
+                <Route path="merchants" element={<Merchants />} />
+              </Route>
+
+              <Route
+                path="/dashboard/merchants/:merchantId"
+                element={
+                  <ProtectedRoute>
+                    <MerchantLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<MerchantOverview />} />
+                <Route path="payment-requests" element={<MerchantPaymentRequests />} />
+                <Route path="api-keys" element={<MerchantApiKeys />} />
+                <Route path="settings" element={<MerchantSettings />} />
               </Route>
             </Routes>
           </Suspense>
