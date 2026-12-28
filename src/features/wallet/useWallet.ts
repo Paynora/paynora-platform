@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import {
-  fetchWallet,
+  ensureWallet,
   fetchTransactions,
   Wallet,
   WalletTransaction,
@@ -24,7 +24,7 @@ export function useWallet() {
     }
     setLoading(true);
     const [w, t] = await Promise.all([
-      fetchWallet(userId),
+      ensureWallet(userId),
       fetchTransactions(userId),
     ]);
     setWallet(w.data);
