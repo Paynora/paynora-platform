@@ -4,6 +4,7 @@ import Card from '../components/Card';
 
 export default function Home() {
   const { t } = useI18n();
+
   return (
     <div>
       {/* Hero */}
