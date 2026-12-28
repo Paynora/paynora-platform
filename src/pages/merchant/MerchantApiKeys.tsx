@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Card from '../../components/Card';
 import {
@@ -17,15 +17,17 @@ export default function MerchantApiKeys() {
   const [newKey, setNewKey] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     if (!merchantId) return;
     setLoading(true);
     const { data } = await listApiKeys(merchantId);
     setItems(data);
     setLoading(false);
-  }
+  }, [merchantId]);
 
-  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [merchantId]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
