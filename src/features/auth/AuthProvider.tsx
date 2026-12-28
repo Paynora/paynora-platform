@@ -44,7 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    // Safety timeout — never block UI for more than 2s
     const timeout = setTimeout(() => {
       if (mounted) setLoading(false);
     }, 2000);
