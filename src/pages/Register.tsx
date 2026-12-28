@@ -1,18 +1,24 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 import Card from '../components/Card';
 import { signUpWithEmail } from '../features/auth/authApi';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Register() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { session } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (session) navigate('/dashboard', { replace: true });
+  }, [session, navigate]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -25,7 +31,7 @@ export default function Register() {
     setLoading(false);
     if (error) return setError(error.message);
     setInfo(t.register.checkEmail ?? 'Check your email to confirm your account, then log in.');
-    setTimeout(() => navigate('/login'), 2500);
+    setTimeout(() => navigate('/dashboard'), 2500);
   }
 
   return (
