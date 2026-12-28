@@ -35,6 +35,8 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './features/auth/AuthProvider';
 import AuthCallback from './features/auth/AuthCallback';
+import DeveloperDocs from './pages/developer/DeveloperDocs';
+import DeveloperLogs from './pages/merchant/DeveloperLogs';
 
 export default function App() {
   return (
@@ -56,6 +58,8 @@ export default function App() {
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route path="*" element={<NotFound />} />
+                <Route path="developer" element={<DeveloperDocs />} />
+                <Route path="developer/logs" element={<DeveloperLogs />} />
               </Route>
 
               <Route

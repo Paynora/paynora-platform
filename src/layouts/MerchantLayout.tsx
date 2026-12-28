@@ -10,6 +10,8 @@ const sections = [
   { to: '', label: 'Overview', end: true },
   { to: 'payment-requests', label: 'Payment Requests' },
   { to: 'api-keys', label: 'API Keys' },
+  { to: 'developer', label: 'Developer' },
+  { to: 'developer/logs', label: 'API Logs' },
   { to: 'settings', label: 'Settings' },
 ];
 

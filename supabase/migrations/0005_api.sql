@@ -97,4 +97,8 @@ begin
 end;
 $$;
 
+<<<<<<< HEAD
 grant execute on function public.check_rate_limit(uuid, int) to anon, authenticated;
+=======
+grant execute on function public.check_rate_limit(uuid, int) to anon, authenticated;
+>>>>>>> 74504e9 (Phase 5: Developer API (Edge Function + docs + logs))
