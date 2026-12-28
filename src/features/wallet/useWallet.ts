@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
+import { supabase } from '../../lib/supabase';
 import {
-  ensureWallet,
   fetchTransactions,
   Wallet,
   WalletTransaction,
@@ -14,6 +14,7 @@ export function useWallet() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!userId) {
@@ -23,11 +24,18 @@ export function useWallet() {
       return;
     }
     setLoading(true);
-    const [w, t] = await Promise.all([
-      ensureWallet(userId),
-      fetchTransactions(userId),
-    ]);
-    setWallet(w.data);
+    setError(null);
+
+    const { data, error } = await supabase
+      .from('wallets')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) setError(error.message);
+    setWallet((data as Wallet) ?? null);
+
+    const t = await fetchTransactions(userId);
     setTransactions(t.data);
     setLoading(false);
   }, [userId]);
@@ -36,5 +44,5 @@ export function useWallet() {
     refresh();
   }, [refresh]);
 
-  return { wallet, transactions, loading, refresh };
+  return { wallet, transactions, loading, error, refresh };
 }
