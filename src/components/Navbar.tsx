@@ -4,10 +4,12 @@ import Logo from './Logo';
 import LanguageSelector from './LanguageSelector';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../features/auth/useAuth';
+import { useIsAdmin } from '../features/admin/useIsAdmin';
 
 export default function Navbar() {
   const { t } = useI18n();
   const { session, signOut } = useAuth();
+  const isAdmin = useIsAdmin();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -28,6 +30,7 @@ export default function Navbar() {
           <Logo className="h-8 w-auto" />
         </Link>
 
+        {/* Desktop nav */}
         <div className="hidden items-center gap-6 md:flex">
           <NavLink to="/" className={linkClass} end>{t.nav.home}</NavLink>
           <NavLink to="/features" className={linkClass}>{t.nav.features}</NavLink>
@@ -38,10 +41,19 @@ export default function Navbar() {
           <NavLink to="/api-docs" className={linkClass}>{t.nav.docs}</NavLink>
         </div>
 
+        {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSelector />
           {session ? (
             <>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="rounded-lg border border-cyan-400/40 px-3 py-1.5 text-sm text-cyan-300 hover:bg-cyan-400/10"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 to="/dashboard"
                 className="rounded-lg bg-gradient-to-r from-ice-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-90"
@@ -70,6 +82,7 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Mobile toggle */}
         <button
           className="md:hidden text-white"
           onClick={() => setOpen(!open)}
@@ -81,6 +94,7 @@ export default function Navbar() {
         </button>
       </nav>
 
+      {/* Mobile menu */}
       {open && (
         <div className="border-t border-white/10 px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
@@ -112,6 +126,15 @@ export default function Navbar() {
 
             {session ? (
               <>
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setOpen(false)}
+                    className="rounded-lg border border-cyan-400/40 px-4 py-2 text-center text-sm text-cyan-300"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   to="/dashboard"
                   onClick={() => setOpen(false)}
