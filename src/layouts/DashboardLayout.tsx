@@ -3,7 +3,6 @@ import { useState } from 'react';
 import Logo from '../components/Logo';
 import LanguageSelector from '../components/LanguageSelector';
 import { useAuth } from '../features/auth/useAuth';
-import { useI18n } from '../lib/i18n';
 
 const sections = [
   { to: '/dashboard', label: 'Overview', end: true },
@@ -18,7 +17,6 @@ const sections = [
 
 export default function DashboardLayout() {
   const { session, signOut } = useAuth();
-  const { t } = useI18n();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -92,7 +90,7 @@ export default function DashboardLayout() {
               onClick={onLogout}
               className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/10"
             >
-              {t.nav.logout ?? 'Logout'}
+              Logout
             </button>
           </div>
         </header>
