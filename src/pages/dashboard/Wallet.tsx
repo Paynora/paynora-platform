@@ -4,7 +4,7 @@ import { useWallet } from '../../features/wallet/useWallet';
 import { transferCredits } from '../../features/wallet/walletApi';
 
 export default function Wallet() {
-  const { wallet, loading, refresh } = useWallet();
+  const { wallet, loading, error, refresh } = useWallet();
   const [toUser, setToUser] = useState('');
   const [amount, setAmount] = useState('');
   const [desc, setDesc] = useState('Demo transfer');
@@ -44,6 +44,7 @@ export default function Wallet() {
           {loading ? '—' : wallet?.balance ?? 0}{' '}
           <span className="text-lg">PN</span>
         </p>
+        {error && <p className="mt-2 text-xs text-red-400">Error: {error}</p>}
       </Card>
 
       <Card>
