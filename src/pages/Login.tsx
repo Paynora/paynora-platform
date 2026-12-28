@@ -1,17 +1,23 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 import Card from '../components/Card';
 import { signInWithEmail, sendPasswordReset } from '../features/auth/authApi';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Login() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { session } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (session) navigate('/dashboard', { replace: true });
+  }, [session, navigate]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -21,7 +27,7 @@ export default function Login() {
     const { error } = await signInWithEmail(email, password);
     setLoading(false);
     if (error) setError(error.message);
-    else navigate('/', { replace: true });
+    else navigate('/dashboard', { replace: true });
   }
 
   async function onForgot() {
