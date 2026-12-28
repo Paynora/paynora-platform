@@ -22,8 +22,7 @@ export default function Wallet() {
       setBusy(false);
       return setMsg(error.message);
     }
-    // wait briefly for DB commit, then refresh
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 500));
     await refresh();
     setBusy(false);
     setMsg('Credited 1000 PN Credits');
@@ -44,7 +43,7 @@ export default function Wallet() {
       setBusy(false);
       return setMsg(error.message);
     }
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 500));
     await refresh();
     setBusy(false);
     setMsg('Transfer completed');
