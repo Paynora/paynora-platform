@@ -26,7 +26,9 @@ export default function Transactions() {
               >
                 <div>
                   <p className="text-white/80">{tx.description ?? tx.type}</p>
-                  <p className="text-xs text-white/40">{new Date(tx.created_at).toLocaleString()}</p>
+                  <p className="text-xs text-white/40">
+                    {new Date(tx.created_at).toLocaleString()}
+                  </p>
                 </div>
                 <span
                   className={
@@ -57,14 +59,40 @@ export default function Transactions() {
               </button>
             </div>
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-white/60">ID</dt><dd className="text-white/90 break-all">{selected.id}</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Type</dt><dd className="text-white/90">{selected.type}</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Amount</dt><dd className="text-white/90">{selected.amount} PN</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Balance after</dt><dd className="text-white/90">{selected.balance_after} PN</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Reference</dt><dd className="text-white/90 break-all">{selected.reference}</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Status</dt><dd className="text-white/90">{selected.status}</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Description</dt><dd className="text-white/90">{selected.description ?? '—'}</dd></div>
-              <div className="flex justify-between"><dt className="text-white/60">Date</dt><dd className="text-white/90">{new Date(selected.created_at).toLocaleString()}</dd></div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">ID</dt>
+                <dd className="text-white/90 break-all">{selected.id}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Type</dt>
+                <dd className="text-white/90">{selected.type}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Amount</dt>
+                <dd className="text-white/90">{selected.amount} PN</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Balance after</dt>
+                <dd className="text-white/90">{selected.balance_after} PN</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Reference</dt>
+                <dd className="text-white/90 break-all">{selected.reference}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Status</dt>
+                <dd className="text-white/90">{selected.status}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Description</dt>
+                <dd className="text-white/90">{selected.description ?? '—'}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Date</dt>
+                <dd className="text-white/90">
+                  {new Date(selected.created_at).toLocaleString()}
+                </dd>
+              </div>
             </dl>
           </Card>
         </div>
