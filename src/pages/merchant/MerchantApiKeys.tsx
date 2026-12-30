@@ -5,6 +5,7 @@ import {
   createApiKey,
   listApiKeys,
   revokeApiKey,
+  deleteApiKey,
   ApiKey,
 } from '../../features/merchants/merchantApi';
 
@@ -43,8 +44,18 @@ export default function MerchantApiKeys() {
   }
 
   async function onRevoke(id: string) {
+    if (!confirm('Revoke this API key? It will stop working immediately.')) return;
     setBusy(true);
     const { error } = await revokeApiKey(id);
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    await refresh();
+  }
+
+  async function onDelete(id: string) {
+    if (!confirm('Permanently delete this API key? This cannot be undone.')) return;
+    setBusy(true);
+    const { error } = await deleteApiKey(id);
     setBusy(false);
     if (error) return setMsg(error.message);
     await refresh();
@@ -99,7 +110,7 @@ export default function MerchantApiKeys() {
         ) : (
           <ul className="divide-y divide-white/10">
             {items.map((k) => (
-              <li key={k.id} className="flex items-center justify-between py-3 text-sm">
+              <li key={k.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div>
                   <p className="text-white/90">
                     {k.name} <span className="text-white/40">({k.key_prefix}…)</span>
@@ -109,14 +120,24 @@ export default function MerchantApiKeys() {
                     {k.revoked_at && ' · revoked'}
                   </p>
                 </div>
-                {!k.revoked_at && (
+                <div className="flex items-center gap-2">
+                  {!k.revoked_at && (
+                    <button
+                      onClick={() => onRevoke(k.id)}
+                      disabled={busy}
+                      className="rounded-lg border border-yellow-400/40 px-3 py-1 text-xs text-yellow-300 hover:bg-yellow-500/10 disabled:opacity-50"
+                    >
+                      Revoke
+                    </button>
+                  )}
                   <button
-                    onClick={() => onRevoke(k.id)}
-                    className="rounded-lg border border-red-400/40 px-3 py-1 text-xs text-red-300 hover:bg-red-500/10"
+                    onClick={() => onDelete(k.id)}
+                    disabled={busy}
+                    className="rounded-lg border border-red-400/40 px-3 py-1 text-xs text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                   >
-                    Revoke
+                    Delete
                   </button>
-                )}
+                </div>
               </li>
             ))}
           </ul>
