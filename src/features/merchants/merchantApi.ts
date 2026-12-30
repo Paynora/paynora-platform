@@ -56,6 +56,10 @@ export async function createMerchant(
   return { data: data as Merchant | null, error };
 }
 
+export async function deleteMerchant(merchantId: string) {
+  return supabase.rpc('rpc_delete_merchant', { p_merchant_id: merchantId });
+}
+
 export async function listApiKeys(merchantId: string) {
   const { data, error } = await supabase
     .from('api_keys')
@@ -70,11 +74,23 @@ export async function createApiKey(merchantId: string, name: string) {
     p_merchant_id: merchantId,
     p_name: name,
   });
-  return { data: (data?.[0] ?? null) as { id: string; name: string; key_prefix: string; api_key: string } | null, error };
+  return {
+    data: (data?.[0] ?? null) as {
+      id: string;
+      name: string;
+      key_prefix: string;
+      api_key: string;
+    } | null,
+    error,
+  };
 }
 
 export async function revokeApiKey(keyId: string) {
   return supabase.rpc('rpc_revoke_api_key', { p_key_id: keyId });
+}
+
+export async function deleteApiKey(keyId: string) {
+  return supabase.rpc('rpc_delete_api_key', { p_key_id: keyId });
 }
 
 export async function listPaymentRequests(merchantId: string) {
