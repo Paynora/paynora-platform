@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Card from '../../components/Card';
 import { useMerchants } from '../../features/merchants/useMerchants';
-import { createMerchant } from '../../features/merchants/merchantApi';
+import { createMerchant, deleteMerchant } from '../../features/merchants/merchantApi';
 
 export default function Merchants() {
   const { merchants, loading, refresh } = useMerchants();
@@ -22,9 +22,26 @@ export default function Merchants() {
     setBusy(false);
     if (error) return setMsg(error.message);
     setShowForm(false);
-    setName(''); setSlug(''); setDescription('');
+    setName('');
+    setSlug('');
+    setDescription('');
     await refresh();
     if (data) navigate(`/dashboard/merchants/${data.id}`);
+  }
+
+  async function onDelete(id: string) {
+    if (
+      !confirm(
+        'Delete this merchant? All its API keys and payment requests will be deleted.'
+      )
+    )
+      return;
+    setMsg(null);
+    setBusy(true);
+    const { error } = await deleteMerchant(id);
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    await refresh();
   }
 
   return (
@@ -53,7 +70,9 @@ export default function Merchants() {
             <input
               placeholder="slug (lowercase, hyphens, e.g. acme-store)"
               value={slug}
-              onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+              onChange={(e) =>
+                setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+              }
               required
               className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-cyan-400"
             />
@@ -85,17 +104,28 @@ export default function Merchants() {
         ) : (
           <ul className="divide-y divide-white/10">
             {merchants.map((m) => (
-              <li key={m.id} className="flex items-center justify-between py-3">
+              <li key={m.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="font-semibold text-white">{m.name}</p>
-                  <p className="text-xs text-white/50">/{m.slug} · {m.status}</p>
+                  <p className="text-xs text-white/50">
+                    /{m.slug} · {m.status}
+                  </p>
                 </div>
-                <Link
-                  to={`/dashboard/merchants/${m.id}`}
-                  className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/10"
-                >
-                  Open
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/dashboard/merchants/${m.id}`}
+                    className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/10"
+                  >
+                    Open
+                  </Link>
+                  <button
+                    onClick={() => onDelete(m.id)}
+                    disabled={busy}
+                    className="rounded-lg border border-red-400/40 px-3 py-1.5 text-sm text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
