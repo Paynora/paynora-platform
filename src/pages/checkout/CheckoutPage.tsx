@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import Card from '../../components/Card';
 import Logo from '../../components/Logo';
 import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../features/auth/useAuth';
 import {
   getCheckout,
   completeCheckout,
@@ -12,6 +13,7 @@ import {
 
 export default function CheckoutPage() {
   const { token } = useParams();
+  const { session, loading: authLoading } = useAuth();
   const [pr, setPr] = useState<CheckoutPaymentRequest | null>(null);
   const [merchantName, setMerchantName] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -73,10 +75,25 @@ export default function CheckoutPage() {
     await load();
   }
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-navy text-white">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-cyan-400" />
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <h1 className="text-2xl font-bold text-white">Login required</h1>
+        <p className="mt-2 text-white/60">Please log in to complete this payment.</p>
+        <a
+          href="/login"
+          className="mt-6 inline-block rounded-lg bg-ice-500 px-4 py-2 text-white"
+        >
+          Login
+        </a>
       </div>
     );
   }
@@ -109,20 +126,24 @@ export default function CheckoutPage() {
   }
 
   if (screen === 'failed' || pr.status === 'cancelled' || pr.status === 'expired') {
+    const reason =
+      error?.includes('INSUFFICIENT_FUNDS')
+        ? 'Insufficient PN Credits'
+        : pr.status === 'cancelled'
+          ? 'Payment declined'
+          : pr.status === 'expired'
+            ? 'Payment expired'
+            : 'Payment failed';
+
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
         <Card className="text-center">
           <div className="mb-4 text-5xl">❌</div>
-          <h1 className="text-2xl font-bold text-white">
-            {pr.status === 'cancelled'
-              ? 'Payment declined'
-              : pr.status === 'expired'
-                ? 'Payment expired'
-                : 'Payment failed'}
-          </h1>
+          <h1 className="text-2xl font-bold text-white">{reason}</h1>
           <p className="mt-2 text-sm text-white/70">
             This was a demo — no real money was processed.
           </p>
+          {error && <p className="mt-4 text-xs text-red-400">{error}</p>}
         </Card>
       </div>
     );
