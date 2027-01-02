@@ -7,10 +7,7 @@ import {
   AdminTransactionRow,
   AdminUserRow,
 } from '../../features/admin/adminApi';
-import {
-  listWebhookEndpoints,
-  WebhookEndpoint,
-} from '../../features/webhooks/webhookApi';
+import { WebhookEndpoint } from '../../features/webhooks/webhookApi';
 import { supabase } from '../../lib/supabase';
 
 interface MerchantRow {
