@@ -42,29 +42,18 @@ async function sha256Hex(input: string) {
 async function authenticate(req: Request) {
   const auth = req.headers.get('Authorization') || '';
   const m = auth.match(/^Bearer\s+(.+)$/i);
-  if (!m) {
-    console.log('AUTH: missing header');
-    return { error: 'missing_auth' };
-  }
+  if (!m) return { error: 'missing_auth' };
 
   const raw = m[1].trim();
-  console.log('AUTH: raw key prefix =', raw.substring(0, 16) + '...');
-
-  if (!raw.startsWith('pn_live_')) {
-    console.log('AUTH: invalid format');
-    return { error: 'invalid_format' };
-  }
+  if (!raw.startsWith('pn_live_')) return { error: 'invalid_format' };
 
   const hash = await sha256Hex(raw);
-  console.log('AUTH: computed hash =', hash);
+  const { data, error } = await supabase.rpc('verify_api_key', { p_hash: hash });
 
-  const { data, error } = await supabase.rpc('verify_api_key', {
-    p_hash: hash,
-  });
-
-  console.log('AUTH: verify result =', JSON.stringify({ data, error }));
-
-  if (error) return { error: 'db_error' };
+  if (error) {
+    console.log('verify_api_key error:', error);
+    return { error: 'db_error' };
+  }
   if (!data || data.length === 0) return { error: 'invalid_key' };
 
   return {
@@ -78,10 +67,7 @@ async function checkRate(keyId: string) {
     p_key_id: keyId,
     p_limit: 100,
   });
-  if (error) {
-    console.log('RATE LIMIT error:', error.message);
-    return true;
-  }
+  if (error) return true;
   return Boolean(data);
 }
 
@@ -94,7 +80,7 @@ async function logRequest(
   startMs?: number
 ) {
   const url = new URL(req.url);
-  const { error } = await supabase.from('api_requests').insert({
+  await supabase.from('api_requests').insert({
     merchant_id: merchantId,
     api_key_id: keyId,
     method: req.method,
@@ -105,7 +91,6 @@ async function logRequest(
     user_agent: req.headers.get('user-agent') ?? null,
     error_message: errorMsg ?? null,
   });
-  if (error) console.log('LOG REQUEST error:', error.message);
 }
 
 function normalizePath(rawPathname: string) {
@@ -119,18 +104,13 @@ function normalizePath(rawPathname: string) {
 }
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const start = Date.now();
   const url = new URL(req.url);
   const path = normalizePath(url.pathname);
 
-  console.log('REQUEST:', req.method, url.pathname, '→', path);
-
   try {
-    // Authenticate
     const auth = await authenticate(req);
     if ('error' in auth) {
       await logRequest(null, null, req, 401, auth.error, start);
@@ -138,24 +118,23 @@ serve(async (req) => {
     }
 
     const { keyId, merchantId } = auth;
-    console.log('AUTH OK:', { keyId, merchantId });
 
-    // Rate limit
     const ok = await checkRate(keyId);
     if (!ok) {
       await logRequest(merchantId, keyId, req, 429, 'rate_limited', start);
       return err('rate_limited', 'Too many requests', 429);
     }
 
-    // GET /me
     if (req.method === 'GET' && path === '/me') {
+      console.log('ME: merchantId =', merchantId);
+
       const { data, error } = await supabase
         .from('merchants')
         .select('id, name, slug, status, created_at')
         .eq('id', merchantId)
         .maybeSingle();
 
-      console.log('MERCHANT QUERY:', JSON.stringify({ data, error, merchantId }));
+      console.log('ME query:', { data, error });
 
       if (error || !data) {
         await logRequest(merchantId, keyId, req, 404, 'merchant_not_found', start);
@@ -166,7 +145,6 @@ serve(async (req) => {
       return json({ ok: true, data });
     }
 
-    // POST /payment-requests
     if (req.method === 'POST' && path === '/payment-requests') {
       const idemKey = req.headers.get('Idempotency-Key');
       if (idemKey) {
@@ -178,14 +156,7 @@ serve(async (req) => {
           .maybeSingle();
 
         if (existing) {
-          await logRequest(
-            merchantId,
-            keyId,
-            req,
-            existing.status_code,
-            'idempotent_hit',
-            start
-          );
+          await logRequest(merchantId, keyId, req, existing.status_code, 'idempotent_hit', start);
           return new Response(JSON.stringify(existing.response), {
             status: existing.status_code,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -205,8 +176,7 @@ serve(async (req) => {
       }
 
       const amount = Math.floor(body.amount);
-      const description =
-        typeof body.description === 'string' ? body.description : null;
+      const description = typeof body.description === 'string' ? body.description : null;
 
       const { data, error } = await supabase.rpc(
         'rpc_create_payment_request_service',
@@ -219,13 +189,9 @@ serve(async (req) => {
       );
 
       if (error || !data) {
-        console.log('CREATE PR ERROR:', JSON.stringify(error));
+        console.log('CREATE PR error:', error);
         await logRequest(merchantId, keyId, req, 500, error?.message, start);
-        return err(
-          'server_error',
-          error?.message ?? 'Failed to create payment request',
-          500
-        );
+        return err('server_error', error?.message ?? 'Failed to create payment request', 500);
       }
 
       const response = { ok: true, data };
@@ -243,7 +209,6 @@ serve(async (req) => {
       return json(response, 201);
     }
 
-    // GET /payment-requests
     if (req.method === 'GET' && path === '/payment-requests') {
       const { data, error } = await supabase
         .from('payment_requests')
@@ -253,7 +218,6 @@ serve(async (req) => {
         .limit(50);
 
       if (error) {
-        console.log('LIST PR ERROR:', JSON.stringify(error));
         await logRequest(merchantId, keyId, req, 500, error.message, start);
         return err('server_error', error.message, 500);
       }
@@ -262,7 +226,6 @@ serve(async (req) => {
       return json({ ok: true, data });
     }
 
-    // GET /payment-requests/:id
     const m = path.match(/^\/payment-requests\/([0-9a-fA-F-]+)$/);
     if (req.method === 'GET' && m) {
       const { data, error } = await supabase
