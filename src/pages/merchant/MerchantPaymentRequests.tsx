@@ -16,13 +16,15 @@ export default function MerchantPaymentRequests() {
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [debug, setDebug] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!merchantId) return;
     setLoading(true);
-    const { data } = await listPaymentRequests(merchantId);
-    setItems(data);
+    const { data, error } = await listPaymentRequests(merchantId);
     setLoading(false);
+    if (error) setDebug('List error: ' + error.message);
+    setItems(data);
   }, [merchantId]);
 
   useEffect(() => {
@@ -33,18 +35,38 @@ export default function MerchantPaymentRequests() {
     e.preventDefault();
     if (!merchantId) return;
     setMsg(null);
+    setDebug(null);
+
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt <= 0) return setMsg('Enter valid amount.');
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setMsg('Enter valid amount.');
+      return;
+    }
+
     setBusy(true);
-    const { error } = await createPaymentRequest(
+
+    const { data, error } = await createPaymentRequest(
       merchantId,
       Math.floor(amt),
       description || undefined
     );
+
     setBusy(false);
-    if (error) return setMsg(error.message);
+
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.error('CREATE PR error:', error);
+      setMsg(error.message);
+      setDebug(JSON.stringify(error));
+      return;
+    }
+
+    // eslint-disable-next-line no-console
+    console.log('CREATE PR ok:', data);
+
     setAmount('');
     setDescription('');
+    setMsg('Payment request created');
     await refresh();
   }
 
@@ -52,7 +74,10 @@ export default function MerchantPaymentRequests() {
     setBusy(true);
     const { error } = await cancelPaymentRequest(id);
     setBusy(false);
-    if (error) return setMsg(error.message);
+    if (error) {
+      setMsg(error.message);
+      return;
+    }
     await refresh();
   }
 
@@ -78,7 +103,8 @@ export default function MerchantPaymentRequests() {
             onChange={(e) => setDescription(e.target.value)}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-cyan-400"
           />
-          {msg && <p className="text-sm text-red-400">{msg}</p>}
+          {msg && <p className="text-sm text-cyan-400">{msg}</p>}
+          {debug && <p className="text-xs text-red-400 break-all">debug: {debug}</p>}
           <button
             type="submit"
             disabled={busy}
