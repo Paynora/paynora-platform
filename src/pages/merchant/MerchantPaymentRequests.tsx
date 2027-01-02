@@ -97,7 +97,7 @@ export default function MerchantPaymentRequests() {
         ) : (
           <ul className="divide-y divide-white/10">
             {items.map((p) => (
-              <li key={p.id} className="flex items-center justify-between py-3 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div>
                   <p className="text-white/90">
                     {p.amount} PN · {p.status}
@@ -106,14 +106,26 @@ export default function MerchantPaymentRequests() {
                     {p.reference} · {new Date(p.created_at).toLocaleString()}
                   </p>
                 </div>
-                {p.status === 'pending' && (
-                  <button
-                    onClick={() => onCancel(p.id)}
-                    className="rounded-lg border border-red-400/40 px-3 py-1 text-xs text-red-300 hover:bg-red-500/10"
-                  >
-                    Cancel
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {p.status === 'pending' && (
+                    <>
+                      <a
+                        href={`/checkout/${p.checkout_token}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg border border-cyan-400/40 px-3 py-1 text-xs text-cyan-300 hover:bg-cyan-400/10"
+                      >
+                        Checkout
+                      </a>
+                      <button
+                        onClick={() => onCancel(p.id)}
+                        className="rounded-lg border border-red-400/40 px-3 py-1 text-xs text-red-300 hover:bg-red-500/10"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
