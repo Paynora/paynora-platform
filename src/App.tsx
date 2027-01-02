@@ -10,6 +10,7 @@ import AdminRoute from './features/admin/AdminRoute';
 import Home from './pages/Home';
 import Features from './pages/Features';
 import Pricing from './pages/Pricing';
+import MerchantWebhooks from './pages/merchant/MerchantWebhooks';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Developers from './pages/Developers';
@@ -50,6 +51,7 @@ export default function App() {
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/features" element={<Features />} />
+                <Route path="webhooks" element={<MerchantWebhooks />} />
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
